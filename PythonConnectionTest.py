@@ -27,8 +27,8 @@ import queryT
 try:
     # Connect to TMU Oracle Database
     connection = oracledb.connect(
-        user="ztoye",
-        password="02035382",
+        user="username",
+        password="password",
         dsn="orsrv1.cs.torontomu.ca:1521/orcldb"
     )
     print("Successfully connected to Oracle Database!")
