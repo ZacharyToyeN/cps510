@@ -56,16 +56,22 @@ outputText.pack()
 # BUTTONS
 dropB = tk.Button(window, text="Drop Tables", command=lambda: dropT.dropT(cursor, connection,outputText))
 dropB.pack()
+
 createB = tk.Button(window, text="Create Tables", command=lambda: createT.createT(cursor, connection,outputText))
 createB.pack()
+
 popB = tk.Button(window, text="Populate Tables", command=lambda: popT.popT(cursor, connection,outputText))
 popB.pack()
+
 queryB = tk.Button(window, text="Query Tables", command=lambda: queryT.queryT(cursor, connection,outputText))
 queryB.pack()
+
 query2B = tk.Button(window, text="Query Tables 2", command=lambda: queryT.queryT2(cursor, connection,outputText))
 query2B.pack()
+
 viewB = tk.Button(window, text="View Tables", command=lambda: queryT.viewT(cursor, connection,outputText))
 viewB.pack()
+
 leaveB = tk.Button(window, text="Leave", command=window.destroy)
 leaveB.pack()
 
