@@ -2,27 +2,30 @@ import tkinter as tk
 from PIL import ImageTk
 import oracledb
 
-def drawHome(window: tk.Tk, cursor):
-    for widget in window.winfo_children():
-        widget.destroy()
-
+def drawMenu(window: tk.Tk):
     menuBox = tk.Canvas(window, width=140, height=720, bg="grey")
     menuBox.pack(side="left",fill="y",expand=True,anchor="nw")
 
-    menu = tk.Canvas(window, width=1140, height=720)
-    menu.pack(side="left", fill="both", expand=True)
-    
     menuText = tk.Label(window, text="≡ MENU", width=10, height=1, font=("bold", "17"), bg="grey")
     menuText.place(x=2, y=10)
     
-    mediaB = tk.Button(window, text="MEDIA", command=lambda: drawHome(window), width=15, height=5)
+    mediaB = tk.Button(window, text="MEDIA", command=lambda: drawMedia(window), width=15, height=5)
     mediaB.place(x=15, y=50)
     
-    libraryB = tk.Button(window, text="LIBRARY", command=lambda: drawHome(window), width=15, height=5)
+    libraryB = tk.Button(window, text="LIBRARY", command=lambda: drawMedia(window), width=15, height=5)
     libraryB.place(x=15, y=150)
     
-    accountB = tk.Button(window, text="ACCOUNT", command=lambda: drawHome(window), width=15, height=5)
+    accountB = tk.Button(window, text="ACCOUNT", command=lambda: drawMedia(window), width=15, height=5)
     accountB.place(x=15, y=250)
+
+
+def drawMedia(window: tk.Tk, cursor, MEDIA_FILTER):
+    for widget in window.winfo_children():
+        widget.destroy()
+
+    drawMenu(window)
+    menu = tk.Canvas(window, width=1140, height=720)
+    menu.pack(side="left", fill="both", expand=True)
 
     moviePoster = ImageTk.PhotoImage(file="movie poster.png")
     tvPoster = ImageTk.PhotoImage(file="tv poster.png")
@@ -40,16 +43,14 @@ def drawHome(window: tk.Tk, cursor):
         lambda e: menu.configure(scrollregion=menu.bbox("all"))
     )
 
-    cursor.execute('''SELECT * FROM MEDIA''')
+    cursor.execute(MEDIA_FILTER)
     
-    for media in cursor.fetchall():
-        media_id = int(media[0])
+    for i,media in enumerate(cursor.fetchall()):
         mediaPerRow = 7
-        rowNum = int(media_id / mediaPerRow)
-        colNum = media_id % mediaPerRow
+        rowNum = int(i / mediaPerRow)
+        colNum = i % mediaPerRow
         if media[2] == "MOVIE":
             mediaBut = tk.Button(frame, image=moviePoster)
-            # mediaBut.place(x=x0, y=y0)
             mediaBut.image = moviePoster
         else:
             mediaBut = tk.Button(frame, image=tvPoster)
@@ -57,11 +58,24 @@ def drawHome(window: tk.Tk, cursor):
 
         mediaBut.grid(row=rowNum, column=colNum, padx=10, pady=10)
 
+    
+def drawLibrary(window: tk.Tk, cursor, account_id: int):
+    library_media_filter = f'''
+SELECT a.USERNAME AS "Customer", m.TITLE AS "Title",
+       c.CONTRACT_DATE AS "Date", c.EXPIRY_DATE AS "Expires", c.AMOUNT_PAID AS "Paid ($)"
+FROM CONTRACT c
+JOIN ACCOUNT a ON a.ACCOUNT_ID = c.ACCOUNT_ID
+JOIN MEDIA m ON m.MEDIA_ID = c.MEDIA_ID
+WHERE a.ACCOUNT_ID = {account_id}
+ORDER BY c.CONTRACT_DATE
+'''
+    drawMedia(window, cursor, library_media_filter)
+
 try:
     # Connect to TMU Oracle Database
     connection = oracledb.connect(
-        user="username",
-        password="password",
+        user="password",
+        password="username",
         dsn="orsrv1.cs.torontomu.ca:1521/orcldb"
     )
     print("Successfully connected to Oracle Database!")
@@ -75,7 +89,11 @@ window = tk.Tk()
 window.title("CPS510 Project - Movie Database")
 window.geometry("1330x720")
 
-drawHome(window, cursor)
+# for library:
+home_media_filter = '''SELECT * FROM MEDIA'''
+
+# drawMedia(window, cursor, home_media_filter)
+drawLibrary(window, cursor, 1)
 
 window.mainloop()
 
