@@ -6,8 +6,8 @@ from datetime import datetime
 from dateutil.relativedelta import relativedelta
 
 class GUI:
-    def __init__(self, curent_account_ID):
-        self.curent_account_ID = curent_account_ID
+    def __init__(self):
+        self.curent_account_ID = -1
 
         try:
             # Connect to TMU Oracle Database
@@ -27,7 +27,31 @@ class GUI:
         self.tinyFont = font.Font(family="Yu Gothic UI semibold", size=9)
         self.smallFont = font.Font(family="Yu Gothic UI semibold", size=10)
         self.headerFont = font.Font(family="Yu Gothic UI semibold", size=25)
+        self.subHeaderFont = font.Font(family="Yu Gothic UI semibold", size=15)
         self.buttonFont = font.Font(family="Yu Gothic UI semibold", size=15)
+
+        self.textObj = ""
+
+    def clearWindow(self):
+        for widget in self.window.winfo_children():
+                widget.destroy()
+
+
+    # def drawEditBox(self, returnID) -> str:
+    #     self.clearWindow()
+    #     text = ""
+    #     submited = False
+        
+    #     box = tk.Canvas(self.window, width=500, height=500, bg="grey", highlightbackground="black")
+    #     box.place(relx=0.5, rely=0.5, anchor="center")
+
+    #     value = tk.Label(box, text="VALUE: ", bg="grey")
+    #     value.grid(row=0, column=0, padx=5, pady=10)
+    #     valueBox = tk.Text(box)
+    #     valueBox.grid(row=0, column=1, padx=5, pady=10)
+
+    #     submit = tk.Button(box, text="Log in", command=lambda: self.textObj=valueBox.get("1.0", tk.END))
+    #     submit.grid(row=1, column=0, columnspan=2, padx=10, pady=15)
 
 
     def drawMenu(self):
@@ -51,10 +75,7 @@ class GUI:
 
 
     def drawMedia(self, MEDIA_FILTER: str):
-
-        for widget in self.window.winfo_children():
-            widget.destroy()
-        
+        self.clearWindow()
         self.drawMenu()
 
         mediaBox = tk.Canvas(self.window, width=1140, height=720)
@@ -120,10 +141,15 @@ class GUI:
         self.drawMedia(library_media_filter)
 
 
+    def drawChild(self, account_id: int):
+        self.curent_account_ID = account_id
+        self.drawAccount()
+    
     def drawAccount(self):
-        for widget in self.window.winfo_children():
-            widget.destroy()
+        self.clearWindow()
         self.drawMenu()
+
+        print("acc_ID: ", self.curent_account_ID)
 
         account = tk.Canvas(self.window, width=1140, height=720)
         account.pack(side="left", fill="both", anchor="w", padx=0, pady=0)
@@ -153,39 +179,47 @@ class GUI:
         # print(account_type)
 
 
-        accountText = tk.Label(frame, text=f"Manage {accountInfo[2]}'s Account", width=76, height=2, font=self.headerFont, justify="center", anchor="w", bg="black", fg="white", highlightbackground="black")
+        accountText = tk.Label(frame, text=f"Manage {accountInfo[2]}'s Account", width=76, height=2, font=self.subHeaderFont, justify="center", anchor="w", bg="black", fg="white", highlightbackground="black")
         accountText.grid(row=0, column=0, columnspan=2, ipadx=10, ipady=10)
 
-        signOutB = tk.Button(frame, text="Sign Out", width=30, height=2, font=self.buttonFont, highlightbackground="black")
+        signOutB = tk.Button(frame, text="Sign Out", width=30, height=2, font=self.buttonFont, highlightbackground="black", command=lambda: self.drawLogin())
         signOutB.grid(row=0, column=2)
 
         fName = tk.Label(frame, text="First Name:", width=30, height=2, font=self.buttonFont)
         fName.grid(row=1, column=0)
-        fNvalue = tk.Label(frame, text=accountInfo[0], width=30, height=2, font=self.buttonFont)
+        fNvalue = tk.Text(frame, width=30, height=2, font=self.buttonFont)
+        fNvalue.insert("end", accountInfo[0])
+        # fNvalue = tk.Label(frame, text=accountInfo[0], width=30, height=2, font=self.buttonFont)
         fNvalue.grid(row=1, column=1)
-        # fNedit = tk.Button(frame, text="edit ✎", width=30, height=2, font=buttonFont)
-        # fNedit.grid(row=1,column=2)
+        fNedit = tk.Button(frame, text="edit ✎", width=30, height=2, font=self.buttonFont, command=lambda: self.editAccount(accAtribute="FIRST_NAME", accValue=f"'{fNvalue.get("1.0", tk.END).split("\n")[0]}'", accType=""))
+        fNedit.grid(row=1,column=2)
 
         lName = tk.Label(frame, text="last Name:", width=30, height=2, font=self.buttonFont)
         lName.grid(row=2, column=0)
-        lNvalue = tk.Label(frame, text=accountInfo[1], width=30, height=2, font=self.buttonFont)
+        lNvalue = tk.Text(frame, width=30, height=2, font=self.buttonFont)
+        lNvalue.insert("end", accountInfo[1])
+        # lNvalue = tk.Label(frame, text=accountInfo[1], width=30, height=2, font=self.buttonFont)
         lNvalue.grid(row=2, column=1)
-        # lNedit = tk.Button(frame, text="edit ✎", width=30, height=2, font=buttonFont)
-        # lNedit.grid(row=2,column=2)
+        lNedit = tk.Button(frame, text="edit ✎", width=30, height=2, font=self.buttonFont, command=lambda: self.editAccount(accAtribute="LAST_NAME", accValue=f"'{lNvalue.get("1.0", tk.END).split("\n")[0]}'", accType=""))
+        lNedit.grid(row=2,column=2)
 
         username = tk.Label(frame, text="username:", width=30, height=2, font=self.buttonFont)
         username.grid(row=3, column=0)
-        usernameVal = tk.Label(frame, text=accountInfo[2], width=30, height=2, font=self.buttonFont)
+        usernameVal = tk.Text(frame, width=30, height=2, font=self.buttonFont)
+        usernameVal.insert("end", accountInfo[2])
+        # usernameVal = tk.Label(frame, text=accountInfo[2], width=30, height=2, font=self.buttonFont)
         usernameVal.grid(row=3, column=1)
-        # usernameEdit = tk.Button(frame, text="edit ✎", width=30, height=2, font=buttonFont)
-        # usernameEdit.grid(row=3,column=2)
+        usernameEdit = tk.Button(frame, text="edit ✎", width=30, height=2, font=self.buttonFont, command=lambda: self.editAccount(accAtribute="USERNAME", accValue=f"'{usernameVal.get("1.0", tk.END).split("\n")[0]}'", accType=""))
+        usernameEdit.grid(row=3,column=2)
 
         password = tk.Label(frame, text="password:", width=30, height=2, font=self.buttonFont)
         password.grid(row=4, column=0)
-        passwordVal = tk.Label(frame, text=accountInfo[3], width=30, height=2, font=self.buttonFont)
+        passwordVal = tk.Text(frame, width=30, height=2, font=self.buttonFont)
+        passwordVal.insert("end", accountInfo[3])
+        # passwordVal = tk.Label(frame, text=accountInfo[3], width=30, height=2, font=self.buttonFont)
         passwordVal.grid(row=4, column=1)
-        # passwordEdit = tk.Button(frame, text="edit ✎", width=30, height=2, font=buttonFont)
-        # passwordEdit.grid(row=4,column=2)
+        passwordEdit = tk.Button(frame, text="edit ✎", width=30, height=2, font=self.buttonFont, command=lambda: self.editAccount(accAtribute="PASSWORD_HASH", accValue=f"'{passwordVal.get("1.0", tk.END).split("\n")[0]}'", accType=""))
+        passwordEdit.grid(row=4,column=2)
 
         if (account_type == "ADULT"):
             # adult account
@@ -194,12 +228,17 @@ class GUI:
                 JOIN ACCOUNT a ON a.ACCOUNT_ID = aa.ACCOUNT_ID
                 WHERE a.ACCOUNT_ID = {self.curent_account_ID}'''
 
+            self.cursor.execute(accountGet)
+            adultInfo = self.cursor.fetchone()
+
             payMeth = tk.Label(frame, text="payMeth:", width=30, height=2, font=self.buttonFont)
             payMeth.grid(row=5, column=0)
-            payMethVal = tk.Label(frame, text=accountInfo[4], width=30, height=2, font=self.buttonFont)
+            payMethVal = tk.Text(frame, width=30, height=2, font=self.buttonFont,)
+            payMethVal.insert("end", adultInfo[0])
+            # payMethVal = tk.Label(frame, text=adultInfo[0], width=30, height=2, font=self.buttonFont)
             payMethVal.grid(row=5, column=1)
-            # payMethEdit = tk.Button(frame, text="edit ✎", width=30, height=2, font=buttonFont)
-            # payMethEdit.grid(row=5,column=2)
+            payMethEdit = tk.Button(frame, text="edit ✎", width=30, height=2, font=self.buttonFont, command=lambda: self.editAccount(accAtribute="PAYMENT_METHOD", accValue=f"'{payMethVal.get("1.0", tk.END).split("\n")[0]}'", accType="ADULT_"))
+            payMethEdit.grid(row=5,column=2)
 
             childrenLabel = tk.Label(frame, text="CHILDREN", width=76, height=2, font=self.buttonFont, justify="center", anchor="w")
             childrenLabel.grid(row=6,column=1, columnspan=2)
@@ -207,7 +246,7 @@ class GUI:
             childrenGet =  f'''SELECT a.username, a.ACCOUNT_ID 
             FROM ACCOUNT a
             JOIN MANAGES_CHILD mc ON mc.CHILD_ID = a.ACCOUNT_ID
-            WHERE mc.ADULT_ID = 12'''
+            WHERE mc.ADULT_ID = {self.curent_account_ID}'''
 
             self.cursor.execute(childrenGet)
 
@@ -219,7 +258,7 @@ class GUI:
                 child1.grid(row=rowNum, column=0)
                 child1Val = tk.Label(frame, text=child[0], width=30, height=2, font=self.buttonFont)
                 child1Val.grid(row=rowNum, column=1)
-                child1Edit = tk.Button(frame, text="view", width=30, height=2, font=self.buttonFont, command=lambda: self.drawAccount(childrenInfo[1]))
+                child1Edit = tk.Button(frame, text="view", width=30, height=2, font=self.buttonFont, command=lambda: self.drawChild(child[1]))
                 child1Edit.grid(row=rowNum,column=2)
 
         elif (account_type == "CHILD"):
@@ -232,24 +271,30 @@ class GUI:
 
             maxAgeRate = tk.Label(frame, text="Max Age Rating:", width=30, height=2, font=self.buttonFont)
             maxAgeRate.grid(row=5, column=0)
-            maxAgeRatevalue = tk.Label(frame, text=childInfo[0], width=30, height=2, font=self.buttonFont)
+            maxAgeRatevalue = tk.Text(frame, width=30, height=2, font=self.buttonFont)
+            maxAgeRatevalue.insert("end", childInfo[0])
+            # maxAgeRatevalue = tk.Label(frame, text=childInfo[0], width=30, height=2, font=self.buttonFont)
             maxAgeRatevalue.grid(row=5, column=1)
-            # maxAgeRateedit = tk.Button(frame, text="edit ✎", width=30, height=2, font=buttonFont)
-            # maxAgeRateedit.grid(row=5,column=2)
+            maxAgeRateedit = tk.Button(frame, text="edit ✎", width=30, height=2, font=self.buttonFont, command=lambda: self.editAccount(accAtribute="MAX_AGE_RATING", accValue=f"'{maxAgeRatevalue.get("1.0", tk.END).split("\n")[0]}'", accType="CHILD_"))
+            maxAgeRateedit.grid(row=5,column=2)
         
             watchTimeLimit = tk.Label(frame, text="Watch Time Limit:", width=30, height=2, font=self.buttonFont)
             watchTimeLimit.grid(row=3, column=0)
-            watchTimeLimitVal = tk.Label(frame, text=childInfo[1], width=30, height=2, font=self.buttonFont)
+            watchTimeLimitVal = tk.Text(frame, width=30, height=2, font=self.buttonFont)
+            watchTimeLimitVal.insert("end", childInfo[1])
+            # watchTimeLimitVal = tk.Label(frame, text=childInfo[1], width=30, height=2, font=self.buttonFont)
             watchTimeLimitVal.grid(row=3, column=1)
-            # watchTimeLimitEdit = tk.Button(frame, text="edit ✎", width=30, height=2, font=buttonFont)
-            # watchTimeLimitEdit.grid(row=3,column=2)
+            watchTimeLimitEdit = tk.Button(frame, text="edit ✎", width=30, height=2, font=self.buttonFont, command=lambda: self.editAccount(accAtribute="WATCH_TIME_LIMIT", accValue=f"'{watchTimeLimitVal.get("1.0", tk.END).split("\n")[0]}'", accType="CHILD_"))
+            watchTimeLimitEdit.grid(row=3,column=2)
         
             spendLim = tk.Label(frame, text="Spending Limit:", width=30, height=2, font=self.buttonFont)
             spendLim.grid(row=4, column=0)
-            spendLimVal = tk.Label(frame, text=childInfo[2], width=30, height=2, font=self.buttonFont)
+            spendLimVal = tk.Text(frame, width=30, height=2, font=self.buttonFont)
+            spendLimVal.insert("end", childInfo[2])
+            # spendLimVal = tk.Label(frame, text=childInfo[2], width=30, height=2, font=self.buttonFont)
             spendLimVal.grid(row=4, column=1)
-            # spendLimEdit = tk.Button(frame, text="edit ✎", width=30, height=2, font=buttonFont)
-            # spendLimEdit.grid(row=4,column=2)
+            spendLimEdit = tk.Button(frame, text="edit ✎", width=30, height=2, font=self.buttonFont, command=lambda: self.editAccount(accAtribute="SPENDING_LIMIT", accValue=f"'{spendLimVal.get("1.0", tk.END).split("\n")[0]}'", accType="CHILD_"))
+            spendLimEdit.grid(row=4,column=2)
 
         elif (account_type == "ADMIN"):
             AdminLabel = tk.Label(frame, text="ADMIN ACTIONS", width=76, height=2, font=self.buttonFont, justify="center", anchor="w")
@@ -263,10 +308,7 @@ class GUI:
 
 
     def drawMediaPage(self, media_id: int):
-        
-        for widget in self.window.winfo_children():
-            widget.destroy()
-        
+        self.clearWindow()
         self.drawMenu()
         mediaPage = tk.Canvas(self.window, width=1140, height=720)
         mediaPage.pack(side="left", fill="both", anchor="w", padx=0, pady=0)
@@ -380,28 +422,43 @@ class GUI:
         self.connection.commit()
 
 
+    def editAccount(self, accAtribute, accValue, accType):
+        editQuery = f"UPDATE {accType}ACCOUNT SET {accAtribute} = {accValue} WHERE ACCOUNT_ID = {self.curent_account_ID}"
+        try:
+            self.cursor.execute(editQuery)
+            self.connection.commit()
+            print(f"Updated {accAtribute} to {accValue}\n")
+        except Exception as e:
+            print(e)
+            print("failed to update")
+
+
     def drawLogin(self):
+        self.clearWindow()
         box = tk.Canvas(self.window, width=500, height=500, bg="grey", highlightbackground="black")
         box.place(relx=0.5, rely=0.5, anchor="center")
 
         username = tk.Label(box, text="USERNAME: ", bg="grey")
         username.grid(row=0, column=0, padx=5, pady=10)
-        userBox = tk.Entry(box)
+        userBox = tk.Text(box, width=15, heigh=1)
+        userBox.insert("end", "Tod_Wil")
         userBox.grid(row=0, column=1, padx=5, pady=10)
 
         password = tk.Label(box, text="PASSWORD: ", bg="grey")
         password.grid(row=1, column=0, padx=5, pady=10)
-        passBox = tk.Entry(box)
+        passBox = tk.Text(box, width=15, heigh=1)
+        passBox.insert("end", "YYU1UYR6CO")
         passBox.grid(row=1, column=1, padx=5, pady=10)
 
-        submit = tk.Button(box, text="Log in", command=lambda: self.loginCheck(userBox.get(), passBox.get()))
+        submit = tk.Button(box, text="Log in", command=lambda: self.loginCheck(userBox.get("1.0", tk.END).split("\n")[0], passBox.get("1.0", tk.END).split("\n")[0]))
         submit.grid(row=2, column=0, columnspan=2, padx=10, pady=15)
+
 
     def loginCheck(self, username, password):
         check = f'''SELECT A.ACCOUNT_ID FROM ACCOUNT A WHERE A.USERNAME = '{username}' AND A.PASSWORD_HASH = '{password}' '''
         self.cursor.execute(check)
         accID = self.cursor.fetchone()
-        # print(accID)
+        print(accID)
         
         home_media_filter = '''SELECT * FROM MEDIA'''
 
@@ -411,7 +468,7 @@ class GUI:
             print("failed")
 
         else:
-            self.curent_account_id = accID
+            self.curent_account_ID = accID[0]
             self.drawMedia(home_media_filter)
         
 
@@ -424,5 +481,5 @@ class GUI:
         self.window.mainloop()
 
 if __name__ == "__main__":
-    gui = GUI(12)
+    gui = GUI()
     gui.main()
