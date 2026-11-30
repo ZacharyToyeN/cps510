@@ -3,6 +3,7 @@ from tkinter import font
 from PIL import ImageTk
 import oracledb
 
+
 def drawMenu(window: tk.Tk, cursor: oracledb.Cursor):
     headerFont = font.Font(family="Yu Gothic UI semibold", size=18)
     buttonFont = font.Font(family="Yu Gothic UI semibold", size=12)
@@ -16,10 +17,10 @@ def drawMenu(window: tk.Tk, cursor: oracledb.Cursor):
     mediaB = tk.Button(window, text="MEDIA", command=lambda: drawMedia(window, cursor, '''SELECT * FROM MEDIA'''), width=12, height=2, font=buttonFont)
     mediaB.place(x=12, y=65)
     
-    libraryB = tk.Button(window, text="LIBRARY", command=lambda: drawLibrary(window, account_id=15), width=12, height=2, font=buttonFont)
+    libraryB = tk.Button(window, text="LIBRARY", command=lambda: drawLibrary(window, cursor, account_id=12), width=12, height=2, font=buttonFont)
     libraryB.place(x=12, y=145)
     
-    accountB = tk.Button(window, text="ACCOUNT", command=lambda: drawMedia(window), width=12, height=2, font=buttonFont)
+    accountB = tk.Button(window, text="ACCOUNT", command=lambda: drawMedia(window, cursor, '''SELECT * FROM MEDIA'''), width=12, height=2, font=buttonFont)
     accountB.place(x=12, y=225)
 
 
@@ -29,7 +30,7 @@ def drawMedia(window: tk.Tk, cursor: oracledb.Cursor, MEDIA_FILTER: str):
 
     for widget in window.winfo_children():
         widget.destroy()
-    drawMenu(window)
+    drawMenu(window, cursor)
 
     mediaBox = tk.Canvas(window, width=1140, height=720)
     mediaBox.pack(side="left", fill="both", expand=True)
@@ -57,6 +58,7 @@ def drawMedia(window: tk.Tk, cursor: oracledb.Cursor, MEDIA_FILTER: str):
         mediaPerRow = 7
         rowNum = int(i / mediaPerRow)
         colNum = i % mediaPerRow
+        
         # below would work but getting a blob into the database is really anoying and no one will notice
         # print(media)
         # posterQuery = f'''
