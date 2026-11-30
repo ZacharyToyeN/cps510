@@ -16,7 +16,7 @@
 # STEP 3: Run the program:
 #
 #     python PythonConnectionTest.py
-
+from cred import *
 import oracledb
 import tkinter as tk
 import dropT
@@ -27,8 +27,8 @@ import queryT
 try:
     # Connect to TMU Oracle Database
     connection = oracledb.connect(
-        user="username",
-        password="password",
+        user=USERNAME,
+        password=PASSWORD,
         dsn="orsrv1.cs.torontomu.ca:1521/orcldb"
     )
     print("Successfully connected to Oracle Database!")

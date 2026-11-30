@@ -1,3 +1,4 @@
+from cred import *
 import tkinter as tk
 from tkinter import font
 from PIL import ImageTk
@@ -16,10 +17,10 @@ def drawMenu(window: tk.Tk, cursor: oracledb.Cursor):
     mediaB = tk.Button(window, text="MEDIA", command=lambda: drawMedia(window, cursor, '''SELECT * FROM MEDIA'''), width=12, height=2, font=buttonFont)
     mediaB.place(x=12, y=65)
     
-    libraryB = tk.Button(window, text="LIBRARY", command=lambda: drawLibrary(window, account_id=15), width=12, height=2, font=buttonFont)
+    libraryB = tk.Button(window, text="LIBRARY", command=lambda: drawLibrary(window, cursor, account_id=15), width=12, height=2, font=buttonFont)
     libraryB.place(x=12, y=145)
-    
-    accountB = tk.Button(window, text="ACCOUNT", command=lambda: drawMedia(window), width=12, height=2, font=buttonFont)
+    from account import drawAccount
+    accountB = tk.Button(window, text="ACCOUNT", command=lambda: drawAccount(window, cursor), width=12, height=2, font=buttonFont)
     accountB.place(x=12, y=225)
 
 
@@ -29,7 +30,7 @@ def drawMedia(window: tk.Tk, cursor: oracledb.Cursor, MEDIA_FILTER: str):
 
     for widget in window.winfo_children():
         widget.destroy()
-    drawMenu(window)
+    drawMenu(window, cursor)
 
     mediaBox = tk.Canvas(window, width=1140, height=720)
     mediaBox.pack(side="left", fill="both", expand=True)
@@ -93,29 +94,31 @@ ORDER BY c.CONTRACT_DATE
 '''
     drawMedia(window, cursor, library_media_filter)
 
-# try:
-#     # Connect to TMU Oracle Database
-#     connection = oracledb.connect(
-#         user="username",
-#         password="password",
-#         dsn="orsrv1.cs.torontomu.ca:1521/orcldb"
-#     )
-#     print("Successfully connected to Oracle Database!")
-# except oracledb.Error as error:
-#     print("Oracle Database Error:", error)
-#     exit()
 
-# cursor = connection.cursor()
+if __name__ == "__main__":
+    try:
+        # Connect to TMU Oracle Database
+        connection = oracledb.connect(
+            user=USERNAME,
+            password=PASSWORD,
+            dsn="orsrv1.cs.torontomu.ca:1521/orcldb"
+        )
+        print("Successfully connected to Oracle Database!")
+    except oracledb.Error as error:
+        print("Oracle Database Error:", error)
+        exit()
 
-# window = tk.Tk()
-# window.title("CPS510 Project - Movie Database")
-# window.geometry("1330x720")
+    cursor = connection.cursor()
 
-# # for library:
-# home_media_filter = '''SELECT * FROM MEDIA'''
+    window = tk.Tk()
+    window.title("CPS510 Project - Movie Database")
+    window.geometry("1330x720")
 
-# # drawMedia(window, cursor, home_media_filter)
-# drawLibrary(window, cursor, 1)
+    # for library:
+    home_media_filter = '''SELECT * FROM MEDIA'''
 
-# window.mainloop()
+    # drawMedia(window, cursor, home_media_filter)
+    drawLibrary(window, cursor, 1)
+
+    window.mainloop()
 
