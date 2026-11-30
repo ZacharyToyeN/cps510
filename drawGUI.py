@@ -4,6 +4,7 @@ from PIL import ImageTk
 import oracledb
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
+from cred import *
 
 class GUI:
     def __init__(self):
@@ -12,8 +13,8 @@ class GUI:
         try:
             # Connect to TMU Oracle Database
             self.connection = oracledb.connect(
-                user="username",
-                password="password",
+                user=username,
+                password=password,
                 dsn="orsrv1.cs.torontomu.ca:1521/orcldb"
             )
             print("Successfully connected to Oracle Database!")
